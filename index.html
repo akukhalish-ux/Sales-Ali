@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3b2355">
+<title>Mekar Store - Toko Mekar</title>
+<style>
+:root{--ungu:#3b2355;--ungu2:#5a3a7c;--kuning:#ffc400;--kuning2:#e8ad00;--latar:#f6f4f8;--garis:#e4dfea;--teks:#221a2c;--redup:#6e6579;--hijau:#12704a;--merah:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--latar);color:var(--teks);padding-bottom:90px;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(--garis);border-radius:10px;background:#fff}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:6px}
+input[type=color]{height:46px;padding:4px}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:#eee9f3;font-weight:600}
+button:disabled{cursor:not-allowed;opacity:.55}
+:focus-visible{outline:3px solid var(--ungu2);outline-offset:2px}
+.kuning{background:var(--kuning);color:#2b1d00}
+.kuning:hover:not(:disabled){background:var(--kuning2)}
+.bahaya{background:#fbeae9;color:var(--merah)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+header{background:var(--ungu);color:#fff;position:sticky;top:0;z-index:20}
+.atas{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+#logo{width:44px;height:44px;border-radius:12px;background:#fff;object-fit:contain;flex:none}
+.merek{flex:1;min-width:0}.merek b{display:block;font-size:19px;line-height:1.2}.merek span{font-size:12.5px;opacity:.8}
+.tbl-keranjang{position:relative;display:flex;align-items:center;gap:8px;min-height:44px}
+.lencana{background:var(--ungu);color:#fff;border-radius:99px;min-width:22px;padding:1px 6px;font-size:12.5px;text-align:center}
+.alat{padding-top:14px;display:grid;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px}
+.chip{white-space:nowrap;border:1px solid var(--garis);background:#fff;border-radius:99px;padding:8px 14px}
+.chip[aria-pressed=true]{background:var(--ungu);border-color:var(--ungu);color:#fff}
+.info{background:#fff7d6;border:1px solid #f3dc86;border-radius:12px;padding:10px 12px;font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(min-width:680px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kartu{background:#fff;border:1px solid var(--garis);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.foto{position:relative;aspect-ratio:1;background:#efecf3}
+.foto img,.foto svg{width:100%;height:100%;object-fit:cover;display:block}
+.tanda{position:absolute;left:8px;bottom:8px;background:rgba(34,26,44,.78);color:#fff;border-radius:6px;font-size:11px;padding:2px 7px}
+.habis .geser img,.habis .geser svg{filter:grayscale(1);opacity:.45}
+.geser{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.geser::-webkit-scrollbar{display:none}
+.geser>*{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+.geser img{cursor:zoom-in}
+.tanda.jml{left:auto;right:8px;pointer-events:none}
+nav{display:flex;gap:6px;padding-bottom:10px}
+nav a{flex:1;max-width:220px;text-align:center;padding:9px;border-radius:10px;color:#fff;text-decoration:none;font-weight:600;background:rgba(255,255,255,.12)}
+nav a[aria-current=page]{background:#fff;color:var(--ungu)}
+#warna{padding-top:14px;display:grid;gap:12px}
+.lembar{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:10px;display:grid;gap:8px}
+.lembar img{width:100%;display:block;border-radius:8px;cursor:zoom-in}
+.cari-kode{display:flex;gap:8px}.cari-kode input{min-width:0}.cari-kode button{flex:none}
+#lihat{position:fixed;inset:0;background:#120b19;z-index:50;display:flex;flex-direction:column}
+#lihat .kendali{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px;color:#fff;font-size:13.5px;text-align:center}
+#lihat-area{flex:1;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom}
+#lihat-img{margin:auto;max-width:100%;max-height:100%}
+#lihat-img.besar{max-width:none;max-height:none;width:280%;flex:none}
+.kecil{display:flex;flex-wrap:wrap;gap:8px}
+.kecil label{display:block;text-align:center;font-weight:400}
+.kecil img{width:72px;height:72px;object-fit:cover;border-radius:8px;display:block}
+.silang{position:absolute;inset:0;pointer-events:none}
+.tanda.kosongnya{left:auto;right:8px;top:8px;bottom:auto;background:var(--merah);font-weight:700}
+.awas{background:#fbeae9;color:var(--merah);border-radius:8px;padding:7px 10px;font-size:12.5px;font-weight:600}
+.isi{padding:10px;display:flex;flex-direction:column;gap:5px;flex:1}
+.isi h3{font-size:13.5px;line-height:1.3}
+.kode{font-weight:800;font-size:17px;color:var(--ungu)}
+.kode small{font-weight:500;font-size:13.5px;color:var(--teks)}
+.harga{font-size:12.5px;color:var(--redup)}
+.harga div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:6px}
+.harga b{color:var(--teks)}.harga .g b{color:var(--hijau)}
+.isi>.aksi{margin-top:auto;padding-top:5px}
+.aksi>button{width:100%;min-height:44px;font-size:13.5px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:42px;height:42px;padding:0;font-size:20px;flex:none}
+.step span{flex:1;text-align:center;font-weight:700;font-size:13.5px;line-height:1.25}
+.step span small{display:block;font-weight:400;color:var(--redup)}
+.kosong{text-align:center;color:var(--redup);padding:40px 10px;grid-column:1/-1}
+footer{margin-top:30px;font-size:12.5px;color:var(--redup);text-align:center}
+footer a{color:var(--ungu2)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--garis);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:15}
+.bar button{width:100%;max-width:520px;margin:0 auto;display:flex;justify-content:space-between;min-height:48px;align-items:center}
+.layar{position:fixed;inset:0;background:rgba(25,15,35,.55);z-index:40;display:flex;justify-content:flex-end}
+.panel{background:var(--latar);width:100%;max-width:460px;height:100%;display:flex;flex-direction:column}
+.panel-atas{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fff;border-bottom:1px solid var(--garis)}
+.panel-isi{flex:1;overflow-y:auto;padding:14px;display:grid;gap:12px;align-content:start}
+.blok{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:12px;display:grid;gap:10px}
+.status{font-size:13px;border-radius:8px;padding:7px 10px;background:#fff3c4}
+.status.grosir{background:#e1f4ea;color:var(--hijau);font-weight:600}
+.item{border-top:1px solid var(--garis);padding-top:10px;display:grid;gap:6px}
+.baris{display:flex;justify-content:space-between;gap:10px}
+.item .step{max-width:230px}
+.total{font-size:19px;font-weight:800}
+label{display:grid;gap:4px;font-size:13px;font-weight:600}
+label.cek{display:block}
+.galat{color:var(--merah);font-size:13.5px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--teks);color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-size:14px;width:max-content;max-width:92vw}
+#admin{display:grid;gap:14px;padding-top:14px;max-width:760px}
+#admin h2{font-size:17px}
+#jenis-baru,#f-produk{scroll-margin-top:150px}
+.dua{display:grid;gap:10px}
+@media(min-width:560px){.dua{grid-template-columns:1fr 1fr}}
+.daftar{display:grid;gap:8px}
+.rinci{border:1px solid var(--garis);border-radius:10px;padding:10px;display:grid;gap:8px}
+.tombol{display:flex;flex-wrap:wrap;gap:8px}
+details summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- DATA TOKO: bagian ini diganti otomatis oleh tombol "Unduh file terbaru" di Pengaturan -->
+<script type="application/json" id="data-toko">{"diperbarui":1,"toko":{"wa":"","logo":""},"jenis":[
+{"id":"dp","nama":"Double Penguin Rayon 70 gr","judul":"Benang Bordir Double Penguin Rayon 70 gr","kategori":"Bordir Rayon","tipe":"benang","normal":174000,"grosir":171000,"satuan":"cones","bentuk":"cone"},
+{"id":"se","nama":"Star Elephant Polyester 150 gr","judul":"Benang Bordir Polyester Star Elephant 150 gr","kategori":"Bordir Polyester","tipe":"benang","normal":180000,"grosir":177000,"satuan":"cones","bentuk":"cone"},
+{"id":"sp","nama":"Benang Spool Bordir 1 kg","judul":"Benang Spool Bordir 1 kg","kategori":"Benang Spool","tipe":"satuan","normal":44000,"grosir":44000,"satuan":"spool","bentuk":"spool"},
+{"id":"k80g","nama":"Kain Keras 80G","judul":"Kain Keras 80G","kategori":"Kain Keras","tipe":"satuan","normal":150000,"grosir":150000,"satuan":"roll","bentuk":"roll"},
+{"id":"k80e","nama":"Kain Keras 80E","judul":"Kain Keras 80E","kategori":"Kain Keras","tipe":"satuan","normal":150000,"grosir":150000,"satuan":"roll","bentuk":"roll"},
+{"id":"k80n","nama":"Kain Keras 80N","judul":"Kain Keras 80N","kategori":"Kain Keras","tipe":"satuan","normal":220000,"grosir":220000,"satuan":"roll","bentuk":"roll"}
+],"produk":[
+{"id":"p1","jenis":"dp","kode":"3149","warna":"Putih","hex":"#f4f3ee","foto":"","stok":true,"aktif":true},
+{"id":"p2","jenis":"dp","kode":"3318","warna":"Merah","hex":"#c8202f","foto":"","stok":true,"aktif":true},
+{"id":"p3","jenis":"dp","kode":"3150","warna":"Hitam","hex":"#1d1b1f","foto":"","stok":true,"aktif":true},
+{"id":"p4","jenis":"dp","kode":"3201","warna":"Biru Benhur","hex":"#1f4fb5","foto":"","stok":true,"aktif":true},
+{"id":"p5","jenis":"dp","kode":"3075","warna":"Kuning Kunyit","hex":"#e9a100","foto":"","stok":false,"aktif":true},
+{"id":"p6","jenis":"se","kode":"101","warna":"Putih","hex":"#f4f3ee","foto":"","stok":true,"aktif":true},
+{"id":"p7","jenis":"se","kode":"205","warna":"Merah Marun","hex":"#7c1630","foto":"","stok":true,"aktif":true},
+{"id":"p8","jenis":"se","kode":"318","warna":"Hijau Botol","hex":"#14563f","foto":"","stok":true,"aktif":true},
+{"id":"p9","jenis":"se","kode":"422","warna":"Abu Muda","hex":"#a9a7b0","foto":"","stok":true,"aktif":true},
+{"id":"p10","jenis":"sp","kode":"SPOOL-01","warna":"Putih","hex":"#f4f3ee","foto":"","stok":true,"aktif":true},
+{"id":"p11","jenis":"k80g","kode":"80G","warna":"","hex":"#e9e6df","foto":"","stok":true,"aktif":true},
+{"id":"p12","jenis":"k80e","kode":"80E","warna":"","hex":"#e9e6df","foto":"","stok":true,"aktif":true},
+{"id":"p13","jenis":"k80n","kode":"80N","warna":"","hex":"#e9e6df","foto":"","stok":true,"aktif":true}
+]}</script>
+
+<header>
+  <div class="wrap atas">
+    <img id="logo" alt="Logo Toko Mekar">
+    <div class="merek"><b>Mekar Store</b><span>Toko Mekar · Benang bordir &amp; kain keras</span></div>
+    <button class="kuning tbl-keranjang" data-aksi="buka" aria-label="Buka keranjang">🛒 <span class="lencana" id="jumlah">0</span></button>
+  </div>
+  <nav class="wrap" aria-label="Menu"><a href="#" id="nav-produk">Produk</a><a href="#katalog-warna" id="nav-warna">Katalog Warna</a></nav>
+</header>
+
+<main class="wrap" id="katalog">
+  <div class="alat">
+    <input id="cari" type="search" placeholder="Cari kode benang atau nama warna" aria-label="Cari kode benang atau nama warna">
+    <div class="chips" id="filter"></div>
+    <div class="info">Benang bordir dipesan per <b>6 cones</b> (½ lusin) tiap kode warna. <b>Harga grosir mulai 36 cones</b> per jenis benang, warna boleh dicampur.</div>
+    <div class="info" id="draf" hidden>Anda melihat <b>pratinjau perubahan di perangkat ini</b>. Buyer lain belum melihatnya sampai file terbaru diunggah.</div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<main class="wrap" id="warna" hidden>
+  <div class="info">Cari warna yang Anda inginkan di katalog, catat kodenya, lalu cari di bawah. Ketuk gambar untuk memperbesar. Warna di layar HP bisa berbeda dengan benang asli.</div>
+  <form class="cari-kode" id="f-kode"><input name="kode" type="search" placeholder="Ketik kode warna" aria-label="Kode warna"><button class="kuning">Cari produk</button></form>
+  <div id="lembar" style="display:grid;gap:12px"></div>
+</main>
+
+<main class="wrap" id="admin" hidden></main>
+
+<footer class="wrap">
+  <p>Foto ilustrasi dan warna contoh bukan referensi warna resmi produsen. Konfirmasikan warna ke toko sebelum memesan.</p>
+  <p><a href="#pengaturan" id="link-admin">Pengaturan toko</a></p>
+</footer>
+
+<div class="bar" id="bar" hidden><button class="kuning" data-aksi="buka"><span id="bar-item"></span><span id="bar-total"></span></button></div>
+
+<div class="layar" id="layar" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Keranjang">
+    <div class="panel-atas"><b>Keranjang belanja</b><button data-aksi="tutup">Tutup</button></div>
+    <div class="panel-isi">
+      <div id="isi-keranjang" style="display:grid;gap:12px"></div>
+      <form id="form" class="blok" novalidate>
+        <b>Data pemesan</b>
+        <label>Nama<input name="nama" autocomplete="name"></label>
+        <label>Nomor WhatsApp<input name="hp" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></label>
+        <label>Catatan pesanan (boleh kosong)<textarea name="catatan" rows="2"></textarea></label>
+        <div class="galat" id="galat" role="alert"></div>
+        <button class="kuning" type="submit" style="min-height:50px">Kirim Pesanan via WhatsApp</button>
+        <a id="cadangan" target="_blank" rel="noopener" hidden>WhatsApp tidak terbuka? Ketuk di sini.</a>
+        <small>Pesan terisi otomatis. Tekan tombol kirim di WhatsApp untuk menyelesaikan pesanan.</small>
+      </form>
+    </div>
+  </div>
+</div>
+<div id="lihat" hidden role="dialog" aria-modal="true" aria-label="Lihat gambar">
+  <div class="kendali"><span id="lihat-judul"></span><button data-aksi="tutuplihat">Tutup</button></div>
+  <div id="lihat-area"><img id="lihat-img" alt=""></div>
+  <div class="kendali"><button data-aksi="lihatgeser" data-id="-1">‹ Sebelumnya</button><span id="lihat-no"></span><button data-aksi="lihatgeser" data-id="1">Berikutnya ›</button></div>
+</div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+// Salinan halaman asli (sebelum dirender), dipakai untuk membuat file terbaru.
+const SUMBER = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const STEP = 6, MIN_GROSIR = 36;
+const K_DATA = 'mekar_draf', K_CART = 'mekar_keranjang', K_BUYER = 'mekar_pembeli';
+const $ = s => document.querySelector(s);
+
+function baca(k, def){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
+function tulis(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+function hapus(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+const ASLI = JSON.parse($('#data-toko').textContent);
+// Draf pengaturan disimpan di IndexedDB karena foto terlalu besar untuk localStorage.
+function db(mode, aksi){
+  return new Promise((ok, gagal) => {
+    const buka = indexedDB.open('mekar', 1);
+    buka.onupgradeneeded = () => buka.result.createObjectStore('isi');
+    buka.onerror = () => gagal(buka.error);
+    buka.onsuccess = () => {
+      const t = buka.result.transaction('isi', mode), q = aksi(t.objectStore('isi'));
+      t.oncomplete = () => { buka.result.close(); ok(q.result); };
+      t.onerror = t.onabort = () => { buka.result.close(); gagal(t.error); };
+    };
+  });
+}
+function lengkapi(d){
+  d.katalog ||= [];
+  d.produk.forEach(p => { p.fotos ||= p.foto ? [p.foto] : []; delete p.foto; });
+  return d;
+}
+let draf = null;
+let data = lengkapi(JSON.parse(JSON.stringify(ASLI)));
+let cart = baca(K_CART, {});
+if (!cart || typeof cart !== 'object') cart = {};
+let kategori = 'Semua', editId = null;
+let stokSheet = {}, infoSheet = 'Belum diisi.';
+
+const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+const lusin = c => (c / 12).toLocaleString('id-ID');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jenisDari = id => data.jenis.find(j => j.id === id);
+const produkDari = id => data.produk.find(p => p.id === id);
+const langkah = j => j.tipe === 'benang' ? STEP : 1;
+// Angka stok hanya untuk perhitungan, tidak pernah ditampilkan ke buyer.
+const sisa = p => stokSheet[p.id] ?? p.jumlah ?? Infinity;
+const tersedia = p => p.stok && sisa(p) >= langkah(jenisDari(p.jenis));
+const lebih = p => cart[p.id] > sisa(p);
+const PESAN_LEBIH = '⚠ Jumlah melebihi stok yang ada. Kurangi pesanan.';
+
+function normalWA(s){
+  let n = String(s || '').replace(/\D/g, '');
+  if (n.startsWith('0')) n = '62' + n.slice(1);
+  else if (n.startsWith('8')) n = '62' + n;
+  return /^628\d{7,12}$/.test(n) ? n : '';
+}
+function toast(t){
+  const el = $('#toast'); el.textContent = t; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200);
+}
+
+/* ---------- Perhitungan ---------- */
+function hitung(){
+  const grup = [];
+  for (const j of data.jenis){
+    const baris = data.produk.filter(p => p.jenis === j.id && cart[p.id] > 0).map(p => ({p, qty: cart[p.id]}));
+    if (!baris.length) continue;
+    const qty = baris.reduce((a, b) => a + b.qty, 0);
+    const grosir = j.tipe === 'benang' && qty >= MIN_GROSIR;
+    const harga = grosir ? j.grosir : j.normal;
+    baris.forEach(b => b.sub = Math.round(j.tipe === 'benang' ? b.qty * harga / 12 : b.qty * harga));
+    grup.push({j, baris, qty, grosir, harga, sub: baris.reduce((a, b) => a + b.sub, 0)});
+  }
+  return {grup, total: grup.reduce((a, g) => a + g.sub, 0), item: grup.reduce((a, g) => a + g.baris.length, 0)};
+}
+
+// Buang/rapikan isi keranjang yang sudah tidak berlaku.
+function rapikan(){
+  let berubah = false;
+  for (const id of Object.keys(cart)){
+    const p = produkDari(id), j = p && jenisDari(p.jenis);
+    if (!j || !p.aktif || !tersedia(p)){ delete cart[id]; berubah = true; continue; }
+    const s = langkah(j), q = Math.min(Math.floor(Number(cart[id]) / s) * s, 9996);
+    if (q !== cart[id]){ berubah = true; if (q > 0) cart[id] = q; else delete cart[id]; }
+  }
+  if (berubah) tulis(K_CART, cart);
+  return berubah;
+}
+
+function ubah(id, arah){
+  const p = produkDari(id); if (!p) return;
+  const q = arah === 0 ? 0 : (cart[id] || 0) + arah * langkah(jenisDari(p.jenis));
+  if (q > 0) cart[id] = Math.min(q, 9996); else delete cart[id];
+  tulis(K_CART, cart);
+  $('#cadangan').hidden = true;
+  renderKatalog(); renderKeranjang();
+}
+
+/* ---------- Tampilan ---------- */
+function ilustrasi(hex, bentuk){
+  const c = /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#cccccc';
+  let isi;
+  if (bentuk === 'roll'){
+    isi = `<rect x="34" y="62" width="120" height="76" fill="${c}" stroke="#9d978c"/><ellipse cx="154" cy="100" rx="17" ry="38" fill="${c}" stroke="#9d978c"/><ellipse cx="154" cy="100" rx="6" ry="13" fill="#8b7355"/><path d="M34 62v76" stroke="#9d978c" stroke-width="3"/>`;
+  } else {
+    const atas = bentuk === 'spool' ? 60 : 82;
+    let garis = '';
+    for (let y = 58; y < 148; y += 8) garis += `<path d="M62 ${y}l76 6" stroke="#000" stroke-opacity=".13" fill="none"/>`;
+    const badan = `M${atas} 48h${200 - 2 * atas}L${bentuk === 'spool' ? '140 152H60' : '144 152H56'}z`;
+    isi = `<path d="${badan}" fill="${c}" stroke="#000" stroke-opacity=".2"/>${garis}<ellipse cx="100" cy="48" rx="${100 - atas}" ry="7" fill="#b9966b"/><rect x="50" y="150" width="100" height="12" rx="5" fill="#b9966b"/>`;
+  }
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Ilustrasi"><rect width="200" height="200" fill="#ebe7f0"/>${isi}</svg>`;
+}
+const gambar = (p, j) => p.fotos.length
+  ? `<div class="geser" data-geser="${esc(p.id)}">${p.fotos.map((f, i) => `<img src="${esc(f)}" loading="lazy" alt="${esc(j.nama + ' ' + p.kode + ' foto ' + (i + 1))}" data-aksi="foto" data-id="${esc(p.id)}" data-ke="${i}">`).join('')}</div>${p.fotos.length > 1 ? `<span class="tanda jml">Geser · ${p.fotos.length} foto</span>` : ''}`
+  : `<div class="geser">${ilustrasi(p.hex, j.bentuk)}</div><span class="tanda">Ilustrasi</span>`;
+
+function stepper(p, j){
+  const q = cart[p.id] || 0;
+  return `<div class="step"><button data-aksi="kurang" data-id="${esc(p.id)}" aria-label="Kurangi">−</button>
+  <span>${q} ${esc(j.satuan)}${j.tipe === 'benang' ? `<small>${lusin(q)} lusin</small>` : ''}</span>
+  <button class="kuning" data-aksi="tambah" data-id="${esc(p.id)}" aria-label="Tambah">+</button></div>`;
+}
+
+function renderKatalog(){
+  const kat = ['Semua', ...new Set(data.jenis.map(j => j.kategori))];
+  if (!kat.includes(kategori)) kategori = 'Semua';
+  $('#filter').innerHTML = kat.map(k => `<button class="chip" data-aksi="filter" data-id="${esc(k)}" aria-pressed="${k === kategori}">${esc(k)}</button>`).join('');
+  const q = $('#cari').value.trim().toLowerCase();
+  const list = data.produk.filter(p => {
+    const j = jenisDari(p.jenis);
+    return j && p.aktif && (kategori === 'Semua' || j.kategori === kategori)
+      && (!q || p.kode.toLowerCase().includes(q) || p.warna.toLowerCase().includes(q));
+  });
+  const posisi = {};
+  document.querySelectorAll('[data-geser]').forEach(el => posisi[el.dataset.geser] = el.scrollLeft);
+  $('#grid').innerHTML = list.map(p => {
+    const j = jenisDari(p.jenis);
+    const harga = j.tipe === 'benang'
+      ? `<div><span>Normal /lusin</span><b>${rp(j.normal)}</b></div><div class="g"><span>Grosir /lusin</span><b>${rp(j.grosir)}</b></div>`
+      : `<div><span>Harga /${esc(j.satuan)}</span><b>${rp(j.normal)}</b></div>`;
+    const ada = tersedia(p);
+    const aksi = !ada ? '<button class="bahaya" disabled>✕ Tidak tersedia</button>'
+      : cart[p.id] ? (lebih(p) ? `<div class="awas">${PESAN_LEBIH}</div>` : '') + stepper(p, j)
+      : `<button class="kuning" data-aksi="tambah" data-id="${esc(p.id)}">+ Keranjang${j.tipe === 'benang' ? ' (6)' : ''}</button>`;
+    const silang = ada ? '' : '<svg class="silang" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14 14L86 86M86 14L14 86" stroke="#b3261e" stroke-width="5" stroke-linecap="round"/></svg><span class="tanda kosongnya">✕ Belum tersedia</span>';
+    return `<article class="kartu${ada ? '' : ' habis'}"><div class="foto">${gambar(p, j)}${silang}</div><div class="isi">
+      <h3>${esc(j.judul)}</h3><div class="kode">${esc(p.kode)} <small>${esc(p.warna)}</small></div>
+      <div class="harga">${harga}</div><div class="aksi">${aksi}</div></div></article>`;
+  }).join('') || '<p class="kosong">Produk tidak ditemukan. Coba kode atau warna lain.</p>';
+  document.querySelectorAll('[data-geser]').forEach(el => el.scrollLeft = posisi[el.dataset.geser] || 0);
+}
+
+function renderWarna(){
+  $('#lembar').innerHTML = data.katalog.map((k, i) => `<figure class="lembar"><figcaption><b>${esc(k.judul)}</b></figcaption>
+    <img src="${esc(k.gambar)}" loading="lazy" alt="${esc(k.judul)}" data-aksi="lembar" data-ke="${i}"></figure>`).join('')
+    || '<p class="kosong">Katalog warna belum tersedia.</p>';
+}
+let album = [], ke = 0;
+function lihat(i){
+  ke = (i + album.length) % album.length;
+  $('#lihat').hidden = false; document.body.style.overflow = 'hidden';
+  $('#lihat-img').src = album[ke].src; $('#lihat-img').className = '';
+  $('#lihat-judul').textContent = album[ke].judul + ' · ketuk untuk zoom';
+  $('#lihat-no').textContent = `${ke + 1} / ${album.length}`;
+}
+function tutupLihat(){ $('#lihat').hidden = true; document.body.style.overflow = ''; }
+$('#lihat-img').addEventListener('click', e => e.target.classList.toggle('besar'));
+$('#f-kode').addEventListener('submit', e => {
+  e.preventDefault();
+  $('#cari').value = e.target.elements.kode.value.trim(); kategori = 'Semua'; location.hash = '';
+});
+
+function renderKeranjang(){
+  const h = hitung();
+  $('#jumlah').textContent = h.item;
+  $('#bar').hidden = !h.item || !$('#admin').hidden;
+  $('#bar-item').textContent = `🛒 ${h.item} item`;
+  $('#bar-total').textContent = rp(h.total);
+  $('#form').hidden = !h.item;
+  if (!h.item){ $('#isi-keranjang').innerHTML = '<p class="kosong">Keranjang masih kosong.</p>'; return; }
+  $('#isi-keranjang').innerHTML = h.grup.map(g => {
+    const j = g.j, benang = j.tipe === 'benang';
+    const status = !benang ? '' : g.grosir
+      ? `<div class="status grosir">Harga grosir ${rp(j.grosir)}/lusin · total ${g.qty} cones (${lusin(g.qty)} lusin)</div>`
+      : `<div class="status">Harga normal ${rp(j.normal)}/lusin · kurang <b>${MIN_GROSIR - g.qty} cones</b> lagi untuk grosir</div>`;
+    return `<div class="blok"><b>${esc(j.judul)}</b>${status}${g.baris.map(b => `<div class="item">
+      <div class="baris"><span><b>${esc(b.p.kode)}</b> ${esc(b.p.warna)}</span><b>${rp(b.sub)}</b></div>
+      <small>${benang ? `${b.qty} cones (${lusin(b.qty)} lusin) × ${rp(g.harga)}/lusin` : `${b.qty} ${esc(j.satuan)} × ${rp(g.harga)}`}</small>
+      ${lebih(b.p) ? `<div class="awas">${PESAN_LEBIH}</div>` : ''}
+      <div class="baris">${stepper(b.p, j)}<button class="bahaya" data-aksi="hapus" data-id="${esc(b.p.id)}">Hapus</button></div></div>`).join('')}
+      <div class="item baris"><span>Subtotal</span><b>${rp(g.sub)}</b></div></div>`;
+  }).join('') + `<div class="blok"><div class="baris total"><span>Total</span><span>${rp(h.total)}</span></div>
+  <button data-aksi="kosongkan">Kosongkan keranjang</button></div>`;
+}
+
+/* ---------- Stok dari Google Sheets ---------- */
+function bacaCSV(teks){
+  const baris = [[]]; let isi = '', kutip = false;
+  for (let i = 0; i < teks.length; i++){
+    const c = teks[i];
+    if (kutip){ if (c !== '"') isi += c; else if (teks[i + 1] === '"'){ isi += '"'; i++; } else kutip = false; }
+    else if (c === '"') kutip = true;
+    else if (c === ','){ baris.at(-1).push(isi); isi = ''; }
+    else if (c === '\n'){ baris.at(-1).push(isi); isi = ''; baris.push([]); }
+    else if (c !== '\r') isi += c;
+  }
+  baris.at(-1).push(isi);
+  return baris;
+}
+function pakaiStok(teks){
+  const [kepala, ...baris] = bacaCSV(teks);
+  const nama = kepala.map(x => x.trim().toLowerCase());
+  const [iJ, iK, iS] = ['jenis', 'kode', 'stok'].map(x => nama.indexOf(x));
+  if (iJ < 0 || iK < 0 || iS < 0) throw new Error('kolom jenis, kode, stok tidak ditemukan');
+  const hasil = {}, asing = [];
+  for (const b of baris){
+    const jenis = (b[iJ] || '').trim().toLowerCase(), kode = (b[iK] || '').trim().toLowerCase();
+    if (!kode) continue;
+    // Kolom jenis boleh diisi ID (dp, se, ...) atau nama produk seperti di Pengaturan.
+    const p = data.produk.find(x => { const j = jenisDari(x.jenis); return x.kode.toLowerCase() === kode && j && [j.id, j.nama, j.judul].some(n => n.toLowerCase() === jenis); });
+    // Sel stok yang kosong dianggap belum tersedia.
+    if (p) hasil[p.id] = Math.max(0, parseInt((b[iS] || '').replace(/[.\s]/g, ''), 10) || 0);
+    else asing.push(jenis + ' ' + kode);
+  }
+  stokSheet = hasil;
+  infoSheet = `Terbaca: ${Object.keys(hasil).length} dari ${data.produk.length} produk.` + (asing.length ? ` Tidak dikenali: ${asing.join(', ')}.` : '');
+}
+async function muatStok(){
+  const url = data.toko.sheet;
+  if (!url){ stokSheet = {}; infoSheet = 'Belum diisi.'; }
+  else try{
+    const res = await fetch(url, {cache: 'no-store'});
+    if (!res.ok) throw new Error('status ' + res.status);
+    pakaiStok(await res.text());
+  }catch(e){ infoSheet = 'Stok dari Sheets gagal dibaca: ' + e.message; }
+  if (rapikan()) toast('Sebagian produk di keranjang sudah habis dan dikeluarkan.');
+  renderKatalog(); renderKeranjang();
+  const el = $('#info-sheet'); if (el) el.textContent = infoSheet;
+}
+setInterval(muatStok, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) muatStok(); });
+
+/* ---------- WhatsApp ---------- */
+function susunPesan(nama, hp, catatan){
+  const h = hitung();
+  const detail = h.grup.map((g, i) => {
+    const j = g.j, l = [];
+    if (j.tipe === 'benang'){
+      g.baris.forEach(b => l.push(`Kode ${b.p.kode}, ${b.p.warna.toLowerCase()}: ${b.qty} cones`));
+      l.push(`Harga ${g.grosir ? 'grosir' : 'normal'}: ${rp(g.harga)}/lusin`);
+    } else if (g.baris.length === 1){
+      l.push(`Jumlah: ${g.qty} ${j.satuan}`);
+    } else {
+      g.baris.forEach(b => l.push(`Kode ${b.p.kode}, ${b.p.warna.toLowerCase()}: ${b.qty} ${j.satuan}`));
+    }
+    l.push(`Subtotal: ${rp(g.sub)}`);
+    return `${i + 1}. ${j.nama}\n\n` + l.map(x => '   - ' + x).join('\n');
+  }).join('\n\n');
+  return `Halo Toko Mekar, saya ingin memesan.\n\nNama: ${nama}\nNo. WhatsApp: ${hp}\n\nDetail pesanan:\n\n${detail}\n\nTotal pesanan: ${rp(h.total)}\nCatatan: ${catatan || '-'}\n\nMohon konfirmasi pesanan saya. Terima kasih.`;
+}
+
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target.elements, galat = $('#galat');
+  const nama = f.nama.value.trim(), hp = f.hp.value.trim(), catatan = f.catatan.value.trim();
+  galat.textContent = '';
+  if (rapikan()){ renderKatalog(); renderKeranjang(); galat.textContent = 'Stok berubah. Periksa keranjang lalu kirim lagi.'; return; }
+  if (!hitung().item) return;
+  if (data.produk.some(lebih)){ galat.textContent = 'Ada pesanan yang melebihi stok. Kurangi dulu jumlahnya.'; return; }
+  if (!nama){ galat.textContent = 'Isi nama Anda.'; f.nama.focus(); return; }
+  if (!normalWA(hp)){ galat.textContent = 'Isi nomor WhatsApp yang benar, contoh 081234567890.'; f.hp.focus(); return; }
+  const wa = normalWA(data.toko.wa);
+  if (!wa){ galat.textContent = 'Nomor WhatsApp toko belum diatur. Hubungi pemilik toko.'; return; }
+  tulis(K_BUYER, {nama, hp});
+  const url = `https://wa.me/${wa}?text=${encodeURIComponent(susunPesan(nama, hp, catatan))}`;
+  const a = $('#cadangan'); a.href = url; a.hidden = false;
+  const tab = window.open(url, '_blank');
+  if (tab) tab.opener = null; else location.href = url;
+});
+
+/* ---------- Pengaturan ---------- */
+async function simpanData(pesan){
+  draf = {dasar: ASLI.diperbarui, data};
+  $('#draf').hidden = false;
+  rapikan(); renderKatalog(); renderKeranjang();
+  try{ await db('readwrite', s => s.put(draf, 'draf')); hapus(K_DATA); toast(pesan); }
+  catch(e){ toast(tulis(K_DATA, draf) ? pesan : 'Gagal menyimpan di browser. Segera unduh file terbaru.'); }
+}
+
+function kecilkan(file, max, tipe){
+  return new Promise((ok, gagal) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const x = c.getContext('2d');
+      if (tipe === 'image/jpeg'){ x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL(tipe, .75));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); gagal(); };
+    img.src = url;
+  });
+}
+
+function renderAdmin(){
+  const p = editId && produkDari(editId) || {jenis: data.jenis[0]?.id, kode: '', warna: '', hex: '#c8202f', stok: true, aktif: true};
+  const opsi = data.jenis.map(j => `<option value="${esc(j.id)}"${j.id === p.jenis ? ' selected' : ''}>${esc(j.judul)}</option>`).join('');
+  $('#admin').innerHTML = `
+  <div class="tombol"><button data-aksi="katalog">← Kembali ke katalog</button></div>
+  <div class="info"><b>Penting:</b> perubahan di sini hanya tersimpan di browser dan perangkat ini. Buyer lain <b>tidak</b> ikut berubah sampai Anda menekan <b>Unduh file terbaru</b> dan mengunggahnya ke GitHub. Halaman ini bukan sistem admin yang aman (tanpa login).</div>
+
+  <form class="blok" id="f-toko"><h2>Nomor WhatsApp &amp; logo</h2>
+    <label>Nomor WhatsApp toko<input name="wa" type="tel" value="${esc(data.toko.wa)}" placeholder="08xxxxxxxxxx atau 628xxxxxxxxxx"></label>
+    <label>Ganti logo (opsional)<input name="logo" type="file" accept="image/*"></label>
+    <label>Link CSV stok Google Sheets (opsional)<input name="sheet" type="url" value="${esc(data.toko.sheet || '')}" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"></label>
+    <small id="info-sheet">${esc(infoSheet)}</small>
+    <button class="kuning">Simpan</button></form>
+
+  <form class="blok" id="f-produk"><h2>${editId ? 'Edit produk' : 'Tambah produk / warna'}</h2>
+    <label>Jenis produk<select name="jenis">${opsi}<option value="+baru">➕ Tambah jenis produk baru…</option></select></label>
+    <button type="button" data-aksi="jenisbaru">➕ Tambah jenis produk baru</button>
+    <div class="dua"><label>Kode<input name="kode" value="${esc(p.kode)}"></label>
+    <label>Nama warna<input name="warna" value="${esc(p.warna)}"></label></div>
+    <div class="dua"><label>Warna ilustrasi<input name="hex" type="color" value="${esc(p.hex)}"></label>
+    <label>Tambah foto (maks. 4 per kode)<input name="foto" type="file" accept="image/*" multiple></label></div>
+    <label>Jumlah stok (cones untuk benang; kosongkan jika tidak dibatasi)<input name="jumlah" type="number" inputmode="numeric" min="0" value="${esc(p.jumlah ?? '')}"></label>
+    ${p.fotos?.length ? `<div class="kecil">${p.fotos.map((x, i) => `<label><img src="${esc(x)}" alt="Foto ${i + 1}"><input type="checkbox" name="buangfoto" value="${i}">Hapus</label>`).join('')}</div>` : ''}
+    <label class="cek"><input type="checkbox" name="stok"${p.stok ? ' checked' : ''}>Stok tersedia</label>
+    <label class="cek"><input type="checkbox" name="aktif"${p.aktif ? ' checked' : ''}>Aktif (tampil di katalog)</label>
+    <div class="tombol"><button class="kuning">Simpan produk</button>${editId ? '<button type="button" data-aksi="batal">Batal</button>' : ''}</div></form>
+
+  <div class="blok"><h2>Daftar produk (${data.produk.length})</h2><div class="daftar">${data.produk.map(x => `<div class="rinci">
+    <div><b>${esc(x.kode)}</b> ${esc(x.warna)}<br><small>${esc(jenisDari(x.jenis)?.judul)} · ${tersedia(x) ? 'Tersedia' : 'Habis'}${Number.isFinite(sisa(x)) ? ' · stok ' + sisa(x) : ''} · ${x.aktif ? 'Aktif' : 'Nonaktif'}</small></div>
+    <div class="tombol"><button data-aksi="edit" data-id="${esc(x.id)}">Edit</button>
+    <button data-aksi="stok" data-id="${esc(x.id)}">${x.stok ? 'Tandai habis' : 'Tandai tersedia'}</button>
+    <button data-aksi="aktif" data-id="${esc(x.id)}">${x.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
+    <button class="bahaya" data-aksi="buang" data-id="${esc(x.id)}">Hapus</button></div></div>`).join('')}</div></div>
+
+  <form class="blok" id="f-katalog"><h2>Katalog warna</h2>
+    <label>Judul<input name="judul" placeholder="Contoh: Double Penguin - warna hijau"></label>
+    <label>Foto katalog (boleh pilih beberapa)<input name="foto" type="file" accept="image/*" multiple></label>
+    <button class="kuning">Unggah katalog</button>
+    ${data.katalog.map(k => `<div class="rinci"><b>${esc(k.judul)}</b><div class="kecil"><img src="${esc(k.gambar)}" alt=""></div>
+    <div class="tombol"><button type="button" class="bahaya" data-aksi="buanglembar" data-id="${esc(k.id)}">Hapus</button></div></div>`).join('')}</form>
+
+  <div class="blok"><h2>Jenis produk &amp; harga</h2>
+    <small>Harga benang ditulis per lusin. Grosir dihitung terpisah untuk tiap jenis.</small>
+    ${data.jenis.map(j => `<details><summary>${esc(j.judul)}</summary>${formJenis(j)}</details>`).join('')}
+    <details id="jenis-baru"><summary>➕ Tambah jenis produk baru</summary>${formJenis(null)}</details></div>
+
+  <div class="blok"><h2>Terbitkan perubahan</h2>
+    <small>Unduh file berisi data terbaru, lalu unggah ke GitHub untuk menggantikan file lama.</small>
+    <small>Perkiraan ukuran file: <b>${(JSON.stringify(data).length / 1048576 + .05).toLocaleString('id-ID', {maximumFractionDigits: 1})} MB</b>. Upload lewat web GitHub maksimal 25 MB. Makin besar, makin lambat dibuka buyer.</small>
+    <div class="tombol"><button class="kuning" data-aksi="unduh">Unduh file terbaru</button>
+    <button class="bahaya" data-aksi="reset">Batalkan semua perubahan lokal</button></div></div>`;
+}
+
+function formJenis(j){
+  const v = j || {judul: '', kategori: '', tipe: 'benang', normal: '', grosir: '', satuan: 'pcs'};
+  const benang = v.tipe === 'benang';
+  return `<form class="daftar f-jenis" data-id="${esc(j?.id || '')}">
+    <label>Nama produk<input name="judul" value="${esc(v.judul)}"></label>
+    <label>Kategori<input name="kategori" value="${esc(v.kategori)}"></label>
+    ${j ? '' : `<label>Cara jual<select name="tipe"><option value="benang">Benang: kelipatan 6 cones, ada grosir</option><option value="satuan">Satuan: harga tetap</option></select></label>
+    <label>Nama satuan (untuk harga tetap)<input name="satuan" value="pcs"></label>`}
+    <div class="dua"><label>${!j ? 'Harga normal' : benang ? 'Harga normal /lusin' : 'Harga /' + esc(v.satuan)}<input name="normal" type="number" inputmode="numeric" min="1" value="${esc(v.normal)}"></label>
+    ${!j || benang ? `<label>Harga grosir /lusin<input name="grosir" type="number" inputmode="numeric" min="1" value="${esc(v.grosir)}"></label>` : ''}</div>
+    <div class="tombol"><button class="kuning">Simpan jenis</button>${j ? `<button type="button" class="bahaya" data-aksi="buangjenis" data-id="${esc(j.id)}">Hapus jenis</button>` : ''}</div></form>`;
+}
+
+function bukaJenisBaru(){
+  const d = $('#jenis-baru');
+  d.open = true; d.scrollIntoView();
+  d.querySelector('[name=judul]').focus({preventScroll: true});
+}
+$('#admin').addEventListener('change', e => {
+  if (e.target.name === 'jenis' && e.target.value === '+baru'){ e.target.selectedIndex = 0; bukaJenisBaru(); }
+});
+$('#admin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target, f = form.elements;
+  if (form.id === 'f-toko'){
+    const wa = normalWA(f.wa.value), sheet = f.sheet.value.trim();
+    if (!wa) return toast('Nomor tidak valid. Contoh: 081234567890');
+    if (sheet && !/^https:\/\//.test(sheet)) return toast('Link Sheets harus diawali https://');
+    let logo = data.toko.logo;
+    if (f.logo.files[0]) try{ logo = await kecilkan(f.logo.files[0], 200, 'image/png'); }catch(x){ return toast('Logo tidak bisa dibaca.'); }
+    data.toko = {wa, logo, sheet}; setLogo(); simpanData('Tersimpan: ' + wa); renderAdmin(); muatStok();
+  } else if (form.id === 'f-produk'){
+    const kode = f.kode.value.trim(), jenis = f.jenis.value;
+    if (!kode || !jenis) return toast('Jenis dan kode wajib diisi.');
+    if (jenisDari(jenis).tipe === 'benang' && !f.warna.value.trim()) return toast('Nama warna benang wajib diisi.');
+    if (data.produk.some(x => x.id !== editId && x.jenis === jenis && x.kode.toLowerCase() === kode.toLowerCase())) return toast('Kode itu sudah ada pada jenis ini.');
+    const buang = [...form.querySelectorAll('[name=buangfoto]:checked')].map(x => +x.value);
+    const fotos = (editId ? produkDari(editId).fotos : []).filter((x, i) => !buang.includes(i));
+    if (fotos.length + f.foto.files.length > 4) return toast('Maksimal 4 foto per kode. Kurangi pilihan atau hapus foto lama.');
+    try{ for (const file of f.foto.files) fotos.push(await kecilkan(file, 700, 'image/jpeg')); }
+    catch(x){ return toast('Foto tidak bisa dibaca. Gunakan JPG atau PNG.'); }
+    const p = {id: editId || 'p' + Date.now().toString(36), jenis, kode, warna: f.warna.value.trim(), hex: f.hex.value, fotos, jumlah: f.jumlah.value === '' ? null : Math.max(0, Math.floor(Number(f.jumlah.value))), stok: f.stok.checked, aktif: f.aktif.checked};
+    // Jumlah di keranjang tidak berlaku lagi jika cara jualnya berubah.
+    if (editId && produkDari(editId).jenis !== jenis) delete cart[editId], tulis(K_CART, cart);
+    if (editId) data.produk[data.produk.findIndex(x => x.id === editId)] = p; else data.produk.push(p);
+    editId = null; simpanData('Produk disimpan.'); renderAdmin();
+  } else if (form.id === 'f-katalog'){
+    const judul = f.judul.value.trim(), files = [...f.foto.files];
+    if (!judul || !files.length) return toast('Isi judul dan pilih foto katalog.');
+    const baru = [];
+    try{ for (const [i, file] of files.entries()) baru.push({id: 'c' + Date.now().toString(36) + i, judul: files.length > 1 ? `${judul} (${i + 1})` : judul, gambar: await kecilkan(file, 1600, 'image/jpeg')}); }
+    catch(x){ return toast('Foto tidak bisa dibaca. Gunakan JPG atau PNG.'); }
+    data.katalog.push(...baru); simpanData('Katalog ditambahkan.'); renderWarna(); renderAdmin();
+  } else {
+    const lama = jenisDari(form.dataset.id);
+    const tipe = lama ? lama.tipe : f.tipe.value;
+    const judul = f.judul.value.trim(), kat = f.kategori.value.trim();
+    const normal = Math.round(Number(f.normal.value));
+    const grosir = tipe === 'benang' ? Math.round(Number(f.grosir.value)) : normal;
+    if (!judul || !kat || !(normal > 0) || !(grosir > 0)) return toast('Lengkapi nama, kategori, dan harga.');
+    if (grosir > normal) return toast('Harga grosir tidak boleh di atas harga normal.');
+    if (lama) Object.assign(lama, {judul, nama: judul === lama.judul ? lama.nama : judul, kategori: kat, normal, grosir});
+    else data.jenis.push({id: 'j' + Date.now().toString(36), nama: judul, judul, kategori: kat, tipe, normal, grosir,
+      satuan: tipe === 'benang' ? 'cones' : f.satuan.value.trim() || 'pcs', bentuk: tipe === 'benang' ? 'cone' : 'roll'});
+    simpanData('Jenis produk disimpan.'); renderAdmin();
+    if (!lama){ $('#f-produk').elements.jenis.value = data.jenis.at(-1).id; $('#f-produk').scrollIntoView(); }
+  }
+});
+
+function unduh(){
+  const baru = {...data, diperbarui: Date.now()};
+  const json = JSON.stringify(baru).replace(/</g, '\\u003c');
+  const html = SUMBER.replace(/(<script type="application\/json" id="data-toko">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], {type: 'text/html'}));
+  a.download = 'mekar_store.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('File terbaru diunduh. Unggah ke GitHub agar buyer melihatnya.');
+}
+
+/* ---------- Klik & navigasi ---------- */
+function bukaKeranjang(buka){
+  $('#layar').hidden = !buka;
+  document.body.style.overflow = buka ? 'hidden' : '';
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'layar') return bukaKeranjang(false);
+  const t = e.target.closest('[data-aksi]'); if (!t) return;
+  const {aksi, id} = t.dataset, p = produkDari(id);
+  if (aksi === 'tambah') ubah(id, 1);
+  else if (aksi === 'kurang') ubah(id, -1);
+  else if (aksi === 'hapus') ubah(id, 0);
+  else if (aksi === 'buka') { renderKeranjang(); bukaKeranjang(true); muatStok(); }
+  else if (aksi === 'tutup') bukaKeranjang(false);
+  else if (aksi === 'foto') { album = p.fotos.map(src => ({src, judul: (p.kode + ' ' + p.warna).trim()})); lihat(+t.dataset.ke); }
+  else if (aksi === 'lembar') { album = data.katalog.map(k => ({src: k.gambar, judul: k.judul})); lihat(+t.dataset.ke); }
+  else if (aksi === 'lihatgeser') lihat(ke + +id);
+  else if (aksi === 'tutuplihat') tutupLihat();
+  else if (aksi === 'buanglembar') { if (confirm('Hapus foto katalog ini?')){ data.katalog = data.katalog.filter(k => k.id !== id); simpanData('Katalog dihapus.'); renderWarna(); renderAdmin(); } }
+  else if (aksi === 'filter') { kategori = id; renderKatalog(); }
+  else if (aksi === 'kosongkan') { if (confirm('Kosongkan keranjang?')){ cart = {}; tulis(K_CART, cart); renderKatalog(); renderKeranjang(); } }
+  else if (aksi === 'katalog') location.hash = '';
+  else if (aksi === 'edit') { editId = id; renderAdmin(); $('#f-produk').scrollIntoView(); }
+  else if (aksi === 'jenisbaru') bukaJenisBaru();
+  else if (aksi === 'batal') { editId = null; renderAdmin(); }
+  else if (aksi === 'stok' || aksi === 'aktif') { p[aksi] = !p[aksi]; simpanData('Status diperbarui.'); renderAdmin(); }
+  else if (aksi === 'buang') { if (confirm(`Hapus produk ${p.kode}?`)){ data.produk = data.produk.filter(x => x.id !== id); if (editId === id) editId = null; simpanData('Produk dihapus.'); renderAdmin(); } }
+  else if (aksi === 'buangjenis') {
+    if (data.produk.some(x => x.jenis === id)) return toast('Hapus atau pindahkan dulu semua produk di jenis ini.');
+    if (confirm('Hapus jenis produk ini?')){ data.jenis = data.jenis.filter(x => x.id !== id); simpanData('Jenis dihapus.'); renderAdmin(); }
+  }
+  else if (aksi === 'unduh') unduh();
+  else if (aksi === 'reset') { if (confirm('Semua perubahan yang belum diunduh akan hilang. Lanjutkan?')){ hapus(K_DATA); db('readwrite', s => s.delete('draf')).catch(() => {}).finally(() => location.reload()); } }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ tutupLihat(); bukaKeranjang(false); } });
+$('#cari').addEventListener('input', renderKatalog);
+window.addEventListener('storage', () => { cart = baca(K_CART, {}); rapikan(); renderKatalog(); renderKeranjang(); });
+
+function rute(){
+  const admin = location.hash === '#pengaturan', warna = location.hash === '#katalog-warna';
+  $('#admin').hidden = !admin;
+  $('#warna').hidden = !warna;
+  $('#katalog').hidden = admin || warna;
+  for (const [el, on] of [['#nav-produk', !admin && !warna], ['#nav-warna', warna]]) on ? $(el).setAttribute('aria-current', 'page') : $(el).removeAttribute('aria-current');
+  tutupLihat();
+  $('#link-admin').hidden = admin;
+  bukaKeranjang(false);
+  if (admin) renderAdmin(); else if (warna) renderWarna(); else renderKatalog();
+  renderKeranjang();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', rute);
+
+function setLogo(){
+  let kelopak = '';
+  for (let a = 0; a < 360; a += 60) kelopak += `<ellipse cx="32" cy="17" rx="8" ry="13" fill="#7b4fa8" transform="rotate(${a} 32 32)"/>`;
+  $('#logo').src = data.toko.logo || 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${kelopak}<circle cx="32" cy="32" r="9" fill="#ffc400"/></svg>`);
+}
+
+const pembeli = baca(K_BUYER, null);
+if (pembeli){ $('#form').elements.nama.value = pembeli.nama || ''; $('#form').elements.hp.value = pembeli.hp || ''; }
+async function mulai(){
+  let simpanan = null;
+  try{ simpanan = await db('readonly', s => s.get('draf')); }catch(e){}
+  simpanan ||= baca(K_DATA, null);
+  if (simpanan && simpanan.dasar === ASLI.diperbarui){ draf = simpanan; data = lengkapi(draf.data); }
+  $('#draf').hidden = !draf;
+  setLogo();
+  rapikan();
+  rute();
+  muatStok();
+}
+mulai();
+</script>
+</body>
+</html>
